@@ -1,0 +1,32 @@
+{
+  "name": "airsms-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Air780E SMS gateway on Cloudflare Workers + D1 + Durable Objects + R2",
+  "type": "module",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "predev": "npm run build:ui",
+    "dev": "wrangler dev",
+    "predeploy": "npm run build:ui",
+    "deploy": "wrangler deploy",
+    "prebuild": "npm run build:ui",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "check": "tsc --noEmit",
+    "check:lua": "node scripts/check-lua.mjs",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply airsms --local",
+    "db:migrate:remote": "wrangler d1 migrations apply airsms --remote",
+    "db:create": "wrangler d1 create airsms",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "luaparse": "^0.3.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0",
+    "ws": "^8.23.1"
+  }
+}

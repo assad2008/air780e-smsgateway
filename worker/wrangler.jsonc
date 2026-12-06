@@ -1,0 +1,69 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "airsms-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "airsms",
+      "database_id": "e1138f2e-a48c-43f0-a9b0-56315e2f6fbb",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "9975b17e6d8e4d7292dc098ebe448a59"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARCHIVE",
+      "bucket_name": "airsms-archive"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEVICE_SESSIONS",
+        "class_name": "DeviceSession"
+      }
+    ]
+  },
+  "exports": {
+    "DeviceSession": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "triggers": {
+    "crons": ["*/1 * * * *"]
+  },
+  "routes": [
+    {
+      "pattern": "airsms.pubapp.dev",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "PUBLIC_BASE_URL": "https://airsms.pubapp.dev",
+    "ENVIRONMENT": "production",
+    "SMS_PRINCIPAL": "owner",
+    "CALLBACK_TIMEOUT_MS": "5000",
+    "CALLBACK_MAX_ATTEMPTS": "6",
+    "OFFLINE_GRACE_S": "120",
+    "ADMIN_EMAILS": "rlk002@gmail.com",
+    "ACCESS_TEAM_DOMAIN": "https://xabytewave.cloudflareaccess.com",
+    "ACCESS_AUD": "7f4a006ed74ea0e1a7c1906f9ccdcfd5bb70c96ebed109d85fce81bc89a01a68"
+  }
+}
