@@ -152,10 +152,12 @@ curl -X POST https://airsms.pubapp.dev/api/v1/sms \
 
 目录中的两张实物照片：
 
-| 照片 | 内容 |
+| 正面 | 背面 |
 |---|---|
-| `A.jpg` | 正面：Air780E 屏蔽罩、弹簧天线、POW/RST/BOOT 按键、USB-C |
-| `B.jpg` | 背面：Micro SIM 卡座、24 pin FPC 座、32 个邮票孔焊盘 |
+| ![Air780E 正面：屏蔽罩、弹簧天线、按键和 USB-C](A.jpg) | ![Air780E 背面：Micro SIM 卡座、FPC 座和邮票孔](B.jpg) |
+| Air780E 屏蔽罩、弹簧天线、POW/RST/BOOT 按键、USB-C | Micro SIM 卡座、24 pin FPC 座、32 个邮票孔焊盘 |
+
+> 图片为相对路径 `A.jpg`、`B.jpg`，在 GitHub、VS Code 和其他支持相对路径的 Markdown 渲染器中可直接显示。
 
 ---
 
