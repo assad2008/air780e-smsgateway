@@ -53,7 +53,9 @@ export async function authenticateDevice(
   if (!row.active) throw new ApiError(403, "FORBIDDEN", "设备已禁用");
 
   const claimedDeviceId = request.headers.get("X-Device-Id");
-  if (claimedDeviceId && claimedDeviceId !== row.device_id) throw new ApiError(403, "FORBIDDEN");
+  if (claimedDeviceId && !deviceIdHeaderMatches(claimedDeviceId, row.device_id)) {
+    throw new ApiError(403, "FORBIDDEN");
+  }
 
   const identity: DeviceIdentity = {
     deviceId: row.device_id,
@@ -70,6 +72,18 @@ export async function authenticateDevice(
     await verifyDeviceHmac(request, env, identity, body);
   }
   return identity;
+}
+
+// LuatOS 的 WebSocket 客户端会对请求头值做 URL 编码（例如 air780e-001 -> air780e%2D001）。
+// 设备身份仍以令牌为准，这里只兼容与真实设备 ID 完全等价的百分号编码，其余不匹配继续拒绝。
+function deviceIdHeaderMatches(claimed: string, actual: string): boolean {
+  if (claimed === actual) return true;
+  if (!claimed.includes("%")) return false;
+  try {
+    return decodeURIComponent(claimed) === actual;
+  } catch {
+    return false;
+  }
 }
 
 async function verifyDeviceHmac(

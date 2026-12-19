@@ -13,6 +13,7 @@
 | `config.lua` | 生产配置：设备 ID、Worker 地址、设备令牌、默认周期。**不要提交到公开仓库** |
 | `config.example.lua` | 配置模板 |
 | `main.lua` | 启动、任务调度、看门狗 |
+| `link.lua` | S3/外部 MCU 的 UART1 行 JSON 接口（`ping`/`status`） |
 | `net_mgr.lua` | 4G 注册等待、NTP、断线监测、协议栈恢复 |
 | `telemetry.lua` | 身份清单、信号、供电、内存、队列采集 |
 | `sms_mgr.lua` | 新短信回调、本地持久化、补传 |
@@ -160,3 +161,26 @@ X-Signature = HMAC-SHA256(secret, method + "\n" + path + "\n" + timestamp + "\n"
 - 当前默认不允许跨段发送；需实卡验证后调整。
 - `metas` 字段在不同固件版本可能不同；脚本会把原始 `metas` 截断后随收件保存，便于排查。
 - WSS 不可用时自动回退 HTTPS 轮询；回退期间任务延迟取决于 `fallback_poll_s`。
+
+## 11. S3 / 外部 MCU UART1 JSON 接口
+
+`link.lua` 在开机时初始化 Air780E 主串口 UART1（`M_RX`/`M_TX`，115200、8N1、无流控），提供轻量行 JSON 入口。它不修改原有短信队列、云端连接和 SIM/网络管理，也不接受任意 AT 命令；当前只支持 `ping` 和 `status`。
+
+- 帧格式：每帧一行 UTF-8 JSON，以 `\n` 结束，单帧最多 512 字节；超过 512 字节的行整行丢弃，半帧保留到下一次接收。
+- 请求示例：
+
+```json
+{"v":1,"id":"q1","op":"ping"}
+{"v":1,"id":"q2","op":"status"}
+```
+
+- 应答示例：
+
+```json
+{"v":1,"id":"q1","op":"ping","state":"pong"}
+{"v":1,"id":"q2","op":"status","sim":"ready","data":"online","sms":"available","reg":1,"csq":20}
+```
+
+`status` 字段：`sim` 为 `ready` / `absent_or_locked` / `unknown`；`data` 为 `online` / `offline`；`sms` 在 SIM 就绪且已注册（含漫游和仅短信注册）时为 `available`，否则为 `unavailable`；`reg` 和 `csq` 在可读时附带。未知 `op` 返回 `{"v":1,"id":"...","error":"unsupported_op"}`，版本不是 1 返回 `unsupported_version`。串口回调只负责拆帧、校验和入队，实际发送由 `link.lua` 的发送任务完成。
+
+硬件连接和电平注意事项见根目录 `README.md` 第 8 节；ESP32-S3 侧为 GPIO17(TX) → `M_RX`、GPIO16(RX) ← `M_TX`、GND 共地。

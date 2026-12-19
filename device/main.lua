@@ -1,5 +1,5 @@
 PROJECT = "air780e-sms-gateway"
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 
 sys = require("sys")
 require "sysplus"
@@ -13,6 +13,7 @@ local sms_mgr = require("sms_mgr")
 local task_mgr = require("task_mgr")
 local realtime = require("realtime")
 local api = require("api_client")
+local link = require("link")
 
 local state = {
     etag = nil,
@@ -243,6 +244,7 @@ local function init()
     if wdt and wdt.init then pcall(wdt.init, 180000) end
     task_mgr.init()
     sms_mgr.init()
+    link.init()
     sys.subscribe("COLLECT_NOW", function()
         state.snapshot_requested = true
     end)

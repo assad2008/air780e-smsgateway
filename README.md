@@ -4,7 +4,7 @@
 >
 > 适用实物：本目录两张照片中的黑色核心板。模组屏蔽罩印 **Air780E**，PCB 丝印 **EVB_Air780X_V1.5**。
 >
-> 当前状态：已刷 **LuatOS-SoC V1124**，设备脚本 `0.1.4`，中国联通 SIM 已就绪并在线；云端入口 <https://airsms.pubapp.dev>。原始 AT 固件为 `AirM2M_780E_V1021_LTE_AT`，恢复步骤见第 10.3 节。
+> 当前状态：已刷 **LuatOS-SoC V1124**，设备脚本 `0.1.5`，中国联通 SIM 已就绪并在线；云端入口 <https://airsms.pubapp.dev>。原始 AT 固件为 `AirM2M_780E_V1021_LTE_AT`，恢复步骤见第 10.3 节。
 
 ---
 
@@ -38,7 +38,7 @@
 |---|---|
 | 板子 | EVB-Air780X V1.5 / Air780E，已从 AT 固件刷为 LuatOS |
 | 设备固件 | LuatOS-SoC V1124（EC618） |
-| 设备脚本 | `device/` 0.1.4，设备 ID `air780e-001` |
+| 设备脚本 | `device/` 0.1.5，设备 ID `air780e-001` |
 | SIM / 网络 | 中国联通，SIM ready，LTE 已注册（CEREG 1），设备在线 |
 | 实时通道 | 当前 `ws_mode=fallback`，使用 HTTPS 轮询；WSS 恢复后自动切回 |
 | 云端 | Worker `airsms-gateway`，<https://airsms.pubapp.dev> |
@@ -273,7 +273,7 @@ curl -X POST https://airsms.pubapp.dev/api/v1/sms \
 | 项目 | 实测值 |
 |---|---|
 | 设备固件 | LuatOS-SoC V1124（EC618） |
-| 设备脚本 | 0.1.4，设备 ID `air780e-001` |
+| 设备脚本 | 0.1.5，设备 ID `air780e-001` |
 | USB 设备 | `USB\VID_19D1&PID_0001` 复合设备 |
 | 当前串口 | COM3、COM4、COM5、COM7；其中 COM3 有持续数据输出 |
 | 串口参数 | 115200、8 数据位、无校验、1 停止位、无流控 |
@@ -705,6 +705,7 @@ Air780E 的主串口可以接 ESP32、STM32 或 USB-TTL，板上 USB 仍可单�
 4. AT 固件下，主机侧先用 **115200、8N1、无流控** 打开，发 `AT\r`（字节 `41 54 0D`），应返回 `OK`；LuatOS 下按设备端脚本的串口用途使用。
 5. 如果只收到启动日志，检查是否接到了 D_TX（调试口）或选错固件。
 6. MCU 程序按行解析，保留跨次读取的半行；一次只挂起一个 AT 命令，`+CMTI` 等异步通知单独分发。
+7. 当前 LuatOS 设备脚本（0.1.5 起）由 `device/link.lua` 在 UART1 上提供 115200 8N1 行 JSON 接口，仅支持 `ping` / `status`，不响应 AT 指令；协议见 `device/README.md` 第 11 节。
 
 ---
 
@@ -776,7 +777,7 @@ sys.run()
 
 ## 10. 刷 LuatOS 与恢复 AT
 
-> 当前板子已是 LuatOS V1124 + 设备脚本 0.1.4。全量刷机会覆盖固件和配置；`-ScriptOnly` 只替换 Lua 脚本，保留内核和 fskv。
+> 当前板子已是 LuatOS V1124 + 设备脚本 0.1.5。全量刷机会覆盖固件和配置；`-ScriptOnly` 只替换 Lua 脚本，保留内核和 fskv。
 >
 > 刷 LuatOS 前的固件记录：`AirM2M_780E_V1021_LTE_AT`。恢复 AT 需要官方 AT 固件包，本目录不保存该包。
 

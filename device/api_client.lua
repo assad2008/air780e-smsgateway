@@ -27,14 +27,16 @@ local function timeout_ms()
     return tonumber(cfg.http_timeout_ms) or 15000
 end
 
-local function make_headers(method, path, body_text)
+local function make_headers(method, path, body_text, omit_device_id)
     local cfg = settings.current()
     local headers = {
         ["Content-Type"] = "application/json",
         ["Accept"] = "application/json",
-        ["X-Device-Id"] = cfg.device_id,
         ["X-Device-Token"] = settings.token(),
     }
+    if not omit_device_id then
+        headers["X-Device-Id"] = cfg.device_id
+    end
     local secret = settings.secret()
     if type(secret) == "string" and #secret > 0 then
         local ts = tostring(os.time())
@@ -49,7 +51,9 @@ local function make_headers(method, path, body_text)
 end
 
 function api.ws_headers()
-    return make_headers("GET", "/device/ws", "")
+    -- LuatOS websocket 会对 Header 值做 URL 编码（air780e-001 -> air780e%2D001）。
+    -- 设备身份由 X-Device-Token 确定，WSS 不发送可被编码的 X-Device-Id。
+    return make_headers("GET", "/device/ws", "", true)
 end
 
 function api.request(method, path, body, opts)
